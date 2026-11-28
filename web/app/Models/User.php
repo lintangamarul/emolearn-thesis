@@ -65,4 +65,37 @@ class User extends Authenticatable
     {
         return $this->role === 'murid';
     }
+
+    public function getCleanNameAttribute(): string
+    {
+        $name = trim((string) $this->name);
+        $name = preg_replace('/\s*\((?:Guru|Siswa|Murid|Admin)[^)]*\)/i', '', $name) ?? $name;
+        if ($this->role === 'admin' && preg_match('/^Admin\s+(.+)$/i', $name, $m)) {
+            $name = 'Koordinator ' . trim($m[1]);
+        }
+
+        return trim($name) ?: $this->name;
+    }
+
+    public function getInitialsAttribute(): string
+    {
+        $parts = preg_split('/\s+/u', trim($this->clean_name), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        if (empty($parts)) {
+            return 'U';
+        }
+        if (count($parts) === 1) {
+            return mb_strtoupper(mb_substr($parts[0], 0, 2));
+        }
+
+        return mb_strtoupper(mb_substr($parts[0], 0, 1) . mb_substr($parts[1], 0, 1));
+    }
+
+    public function getRoleLabelAttribute(): string
+    {
+        return match ($this->role) {
+            'admin' => 'Admin & Peneliti',
+            'guru' => 'Guru Pengampu',
+            default => 'Siswa SMP',
+        };
+    }
 }

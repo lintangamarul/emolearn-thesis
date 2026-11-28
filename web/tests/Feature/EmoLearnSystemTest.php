@@ -137,5 +137,40 @@ class EmoLearnSystemTest extends TestCase
 
         $exportRes->assertStatus(200);
     }
+
+    public function test_murid_workspace_has_no_ai_jargon_and_gives_empathetic_feedback_on_low_comfort(): void
+    {
+        $murid = User::where('email', 'murid1@emolearn.id')->firstOrFail();
+        $sesi = SesiRefleksi::firstOrFail();
+        $media = MediaPembelajaran::firstOrFail();
+
+        $this->actingAs($murid)->post(route('murid.submit', $sesi), [
+            'media_utama_id' => $media->id,
+            'dimensi_interaksi' => 'antarmuka_ui',
+            'teks' => 'Materinya cukup menarik tetapi tampilan aplikasinya kurang nyaman di layar ponsel saya.',
+            'skala_paham' => 3,
+            'skala_nyaman' => 2,
+        ])->assertRedirect(route('murid.dashboard'));
+
+        $page = $this->actingAs($murid)->get(route('murid.dashboard', ['tab' => 'riwayat']));
+        $page->assertStatus(200);
+        $page->assertDontSee('IndoBERT');
+        $page->assertDontSee('Head 1');
+        $page->assertDontSee('MTL-XAI');
+        $page->assertDontSee('Luar biasa!');
+    }
+
+    public function test_guru_can_flag_reflection_for_admin_review_queue(): void
+    {
+        $guru = User::where('email', 'guru@emolearn.id')->firstOrFail();
+        $refleksi = Refleksi::with('prediksi')->firstOrFail();
+        $refleksi->prediksi->update(['needs_review' => false]);
+
+        $this->actingAs($guru)
+            ->post(route('guru.refleksi.flag', $refleksi))
+            ->assertRedirect();
+
+        $this->assertTrue($refleksi->prediksi->fresh()->needs_review);
+    }
 }
 
