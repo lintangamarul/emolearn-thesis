@@ -38,6 +38,7 @@ Route::middleware(['auth', 'role:guru,admin'])->prefix('guru')->name('guru.')->g
     Route::get('/sesi/{sesi}', [GuruController::class, 'showSession'])->name('sesi.show');
     Route::get('/sesi/{sesi}/export-csv', [GuruController::class, 'exportSessionCsv'])->name('sesi.export');
     Route::post('/refleksi/{refleksi}/koreksi', [GuruController::class, 'correctPrediction'])->name('refleksi.correct');
+    Route::post('/refleksi/{refleksi}/flag-review', [GuruController::class, 'flagForReview'])->name('refleksi.flag');
     Route::post('/rekomendasi/{rekomendasi}/status', [GuruController::class, 'updateRecommendationStatus'])->name('rekomendasi.status');
 
     // Impor CSV Google Forms (MVP - Q10 & Q14)

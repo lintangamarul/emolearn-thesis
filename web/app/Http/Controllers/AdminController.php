@@ -49,7 +49,8 @@ class AdminController extends Controller
             'rekomendasi_min_sampel' => Pengaturan::getValue('rekomendasi_min_sampel', 3),
         ];
 
-        $auditLogs = AuditLog::with('user')->latest()->take(15)->get();
+        $auditLogs = AuditLog::with('user')->latest()->take(25)->get();
+        $usersList = User::with('kelas')->orderBy('role')->orderBy('name')->get();
 
         return view('admin.dashboard', compact(
             'models',
@@ -59,6 +60,7 @@ class AdminController extends Controller
             'mapelList',
             'mediaList',
             'usersCount',
+            'usersList',
             'thresholds',
             'auditLogs'
         ));

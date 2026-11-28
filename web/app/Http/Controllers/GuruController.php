@@ -56,6 +56,7 @@ class GuruController extends Controller
         return view('guru.dashboard', [
             'sesiList' => $sesiList,
             'selectedSesiId' => $selectedSesiId,
+            'refleksis' => $refleksis,
             'summary' => $summary,
             'rekomendasis' => $rekomendasis,
             'activeModel' => $activeModel,
@@ -63,6 +64,8 @@ class GuruController extends Controller
             'mapelList' => $mapelList,
             'mediaList' => $mediaList,
             'dimensiLabels' => Refleksi::DIMENSI_LABELS,
+            'emotions' => AggregateService::EMOTIONS,
+            'sentiments' => AggregateService::SENTIMENTS,
         ]);
     }
 
@@ -188,6 +191,26 @@ class GuruController extends Controller
         }
 
         return back()->with('status', 'Koreksi label Emosi & Sentimen berhasil disimpan ke log anotasi.');
+    }
+
+    public function flagForReview(Refleksi $refleksi): RedirectResponse
+    {
+        if ($refleksi->prediksi) {
+            $newState = ! $refleksi->prediksi->needs_review;
+            $refleksi->prediksi->update(['needs_review' => $newState]);
+
+            AuditLog::record(Auth::id(), 'tandai_review_anotasi', 'refleksi:' . $refleksi->id, [
+                'needs_review' => $newState,
+            ]);
+
+            $msg = $newState
+                ? 'Respons siswa ditandai dan dikirim ke Antrian Review/Anotasi Admin.'
+                : 'Tanda review pada respons siswa dibatalkan.';
+
+            return back()->with('status', $msg);
+        }
+
+        return back()->with('status', 'Prediksi belum tersedia untuk ditandai.');
     }
 
     public function updateRecommendationStatus(Request $request, Rekomendasi $rekomendasi): RedirectResponse
