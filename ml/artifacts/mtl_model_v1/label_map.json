@@ -1,0 +1,21 @@
+{
+  "emotion_labels": [
+    "Senang",
+    "Antusias",
+    "Netral",
+    "Bingung",
+    "Bosan",
+    "Frustrasi"
+  ],
+  "sentiment_labels": [
+    "Positif",
+    "Netral",
+    "Negatif"
+  ],
+  "aspect_labels": [
+    "konten_materi",
+    "antarmuka_ui",
+    "sistem_teknis",
+    "metode_interaksi"
+  ]
+}

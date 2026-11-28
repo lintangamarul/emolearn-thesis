@@ -1,0 +1,329 @@
+{
+  "model_version": "mtl-indobert-cnn-v1.0.0",
+  "xai_methods": [
+    "cnn_ngram_attribution",
+    "integrated_gradients",
+    "lime"
+  ],
+  "faithfulness": {
+    "num_xai_samples": 60,
+    "emotion_comprehensiveness": 0.0299,
+    "emotion_sufficiency": 0.064,
+    "sentiment_comprehensiveness": 0.0027,
+    "sentiment_sufficiency": 0.0499
+  },
+  "global_top_trigger_ngrams_by_emotion": {
+    "Senang": [
+      {
+        "text": "jadi terasa",
+        "n": 2,
+        "weight": 7.4705
+      },
+      {
+        "text": "memuaskan dan",
+        "n": 2,
+        "weight": 7.3952
+      },
+      {
+        "text": "sangat runtut dan",
+        "n": 3,
+        "weight": 7.1351
+      },
+      {
+        "text": "sangat runtut dan menyenangkan",
+        "n": 4,
+        "weight": 7.1351
+      },
+      {
+        "text": "terima kasih atas penjelasan",
+        "n": 4,
+        "weight": 7.1351
+      },
+      {
+        "text": "runtut dan",
+        "n": 2,
+        "weight": 7.1351
+      },
+      {
+        "text": "kasih atas penjelasan yang",
+        "n": 4,
+        "weight": 7.1351
+      },
+      {
+        "text": "terima kasih atas",
+        "n": 3,
+        "weight": 7.1351
+      },
+      {
+        "text": "sangat runtut",
+        "n": 2,
+        "weight": 7.1351
+      },
+      {
+        "text": "kasih atas penjelasan",
+        "n": 3,
+        "weight": 7.1351
+      }
+    ],
+    "Antusias": [
+      {
+        "text": "sesi berikutnya",
+        "n": 2,
+        "weight": 7.508
+      },
+      {
+        "text": "lebih banyak",
+        "n": 2,
+        "weight": 7.3991
+      },
+      {
+        "text": "kuis interaktif dengan",
+        "n": 3,
+        "weight": 7.3853
+      },
+      {
+        "text": "interaktif dengan",
+        "n": 2,
+        "weight": 7.3853
+      },
+      {
+        "text": "yang membuat",
+        "n": 2,
+        "weight": 7.3013
+      },
+      {
+        "text": "tantangan lebih banyak lagi",
+        "n": 4,
+        "weight": 7.134
+      },
+      {
+        "text": "lebih banyak lagi ya",
+        "n": 4,
+        "weight": 7.134
+      },
+      {
+        "text": "banyak lagi ya pak/bu",
+        "n": 4,
+        "weight": 7.134
+      },
+      {
+        "text": "lebih banyak lagi",
+        "n": 3,
+        "weight": 7.134
+      },
+      {
+        "text": "banyak lagi",
+        "n": 2,
+        "weight": 7.134
+      }
+    ],
+    "Netral": [
+      {
+        "text": "sesuai jadwal",
+        "n": 2,
+        "weight": 7.8145
+      },
+      {
+        "text": "materi dan",
+        "n": 2,
+        "weight": 7.5923
+      },
+      {
+        "text": "kegiatan pembelajaran",
+        "n": 2,
+        "weight": 7.2535
+      },
+      {
+        "text": "materi hari ini",
+        "n": 3,
+        "weight": 7.2311
+      },
+      {
+        "text": "materi hari",
+        "n": 2,
+        "weight": 7.2311
+      },
+      {
+        "text": "siap mengikuti",
+        "n": 2,
+        "weight": 7.1464
+      },
+      {
+        "text": "untuk pertemuan berikutnya saya",
+        "n": 4,
+        "weight": 7.1464
+      },
+      {
+        "text": "materi lanjutan sesuai",
+        "n": 3,
+        "weight": 7.1464
+      },
+      {
+        "text": "untuk pertemuan",
+        "n": 2,
+        "weight": 7.1464
+      },
+      {
+        "text": "saya siap mengikuti materi",
+        "n": 4,
+        "weight": 7.1464
+      }
+    ],
+    "Bingung": [
+      {
+        "text": "petunjuk pengerjaan",
+        "n": 2,
+        "weight": 7.3985
+      },
+      {
+        "text": "pembahasan tambahan",
+        "n": 2,
+        "weight": 7.1201
+      },
+      {
+        "text": "kami lebih kebayang",
+        "n": 3,
+        "weight": 7.1201
+      },
+      {
+        "text": "tambahan biar",
+        "n": 2,
+        "weight": 7.1201
+      },
+      {
+        "text": "video pembahasan",
+        "n": 2,
+        "weight": 7.1201
+      },
+      {
+        "text": "tambahan biar kami lebih",
+        "n": 4,
+        "weight": 7.1201
+      },
+      {
+        "text": "ada video pembahasan",
+        "n": 3,
+        "weight": 7.1201
+      },
+      {
+        "text": "ada video pembahasan tambahan",
+        "n": 4,
+        "weight": 7.1201
+      },
+      {
+        "text": "biar kami",
+        "n": 2,
+        "weight": 7.1201
+      },
+      {
+        "text": "pembahasan tambahan biar kami",
+        "n": 4,
+        "weight": 7.1201
+      }
+    ],
+    "Bosan": [
+      {
+        "text": "biar tidak",
+        "n": 2,
+        "weight": 7.7662
+      },
+      {
+        "text": "satu arah",
+        "n": 2,
+        "weight": 7.6496
+      },
+      {
+        "text": "seru kalau",
+        "n": 2,
+        "weight": 7.5487
+      },
+      {
+        "text": "yang monoton",
+        "n": 2,
+        "weight": 7.3739
+      },
+      {
+        "text": "ada sesi",
+        "n": 2,
+        "weight": 7.3512
+      },
+      {
+        "text": "materinya terlalu",
+        "n": 2,
+        "weight": 7.2355
+      },
+      {
+        "text": "ceramah satu arah",
+        "n": 3,
+        "weight": 7.216
+      },
+      {
+        "text": "cuma ceramah satu arah",
+        "n": 4,
+        "weight": 7.216
+      },
+      {
+        "text": "ceramah satu",
+        "n": 2,
+        "weight": 7.216
+      },
+      {
+        "text": "cuma ceramah satu",
+        "n": 3,
+        "weight": 7.216
+      }
+    ],
+    "Frustrasi": [
+      {
+        "text": "membuat emosi",
+        "n": 2,
+        "weight": 7.4455
+      },
+      {
+        "text": "alokasi waktu kuis",
+        "n": 3,
+        "weight": 7.3331
+      },
+      {
+        "text": "waktu kuis",
+        "n": 2,
+        "weight": 7.3331
+      },
+      {
+        "text": "alokasi waktu",
+        "n": 2,
+        "weight": 7.3331
+      },
+      {
+        "text": "draf otomatis",
+        "n": 2,
+        "weight": 7.1327
+      },
+      {
+        "text": "penyimpanan draf otomatis",
+        "n": 3,
+        "weight": 7.1327
+      },
+      {
+        "text": "mendesak untuk ditambahkan",
+        "n": 3,
+        "weight": 7.1327
+      },
+      {
+        "text": "otomatis sangat mendesak",
+        "n": 3,
+        "weight": 7.1327
+      },
+      {
+        "text": "sangat mendesak untuk",
+        "n": 3,
+        "weight": 7.1327
+      },
+      {
+        "text": "mendesak untuk",
+        "n": 2,
+        "weight": 7.1327
+      }
+    ]
+  }
+}

@@ -1,0 +1,34 @@
+# OS / editor
+.DS_Store
+**/.DS_Store
+.idea/
+.vscode/
+
+# Secrets & environment
+.env
+.env.*
+!.env.example
+web/.env
+
+# Laravel (web/)
+web/vendor/
+web/node_modules/
+web/public/build/
+web/public/hot
+web/storage/*.key
+web/database/*.sqlite
+web/.phpunit.result.cache
+web/.phpunit.cache/
+
+# Python (ml/)
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# Data nyata siswa tidak boleh di-commit (data sintetis tetap disertakan)
+ml/data/raw/
+ml/data/processed/
+data/real/

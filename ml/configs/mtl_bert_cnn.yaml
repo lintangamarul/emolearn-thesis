@@ -1,0 +1,47 @@
+model:
+  name: "mtl-indobert-cnn-v1.0.0"
+  pretrained_backbone: "indobenchmark/indobert-base-p1"
+  fallback_backbone: "indolem/indobert-base-uncased"
+  max_length: 96
+  hidden_size: 768
+  embedding_dropout: 0.2
+  cnn:
+    kernel_sizes: [2, 3, 4]
+    num_filters: 128
+    task_specific_branches: false  # Set true for Split-CNN ablation
+  classifier_dropout: 0.3
+  head_hidden_dim: 128
+  tasks:
+    sentiment_classes: ["Positif", "Netral", "Negatif"]
+    emotion_classes: ["Senang", "Antusias", "Netral", "Bingung", "Bosan", "Frustrasi"]
+    aspect_classes: ["konten_materi", "antarmuka_ui", "sistem_teknis", "metode_interaksi"]
+    enable_aspect_head: false  # Q19: false = 2-Head main model; true = 3-Head ablation
+
+training:
+  seed: 42
+  device: "auto"  # auto-detects cuda -> mps -> cpu (Q11)
+  batch_size: 32
+  epochs_stage1_bootstrap: 3
+  epochs_stage2_real: 5
+  lr_backbone: 2.0e-5
+  lr_head: 1.0e-3
+  weight_decay: 0.01
+  warmup_ratio: 0.10
+  label_smoothing: 0.05
+  loss_weights:
+    use_uncertainty_weighting: false
+    lambda_emotion: 0.60
+    lambda_sentiment: 0.30
+    lambda_consistency: 0.10
+    lambda_aspect: 0.15
+
+preprocessing:
+  variant: "A"  # A = keep stopwords (best for IndoBERT & XAI readability); B = remove non-negation stopwords
+
+xai:
+  default_method: "cnn_ngram+integrated_gradients"
+  ig_steps: 24
+  lime_num_samples: 250
+  top_k_ngrams: 3
+  eval_rationale_ratios: [0.10, 0.20, 0.30]
+

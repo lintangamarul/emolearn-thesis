@@ -1,0 +1,162 @@
+{
+  "model_version": "mtl-indobert-cnn-v1.0.0",
+  "num_eval_samples": 1200,
+  "emotion_6class": {
+    "accuracy": 1.0,
+    "macro_precision": 1.0,
+    "macro_recall": 1.0,
+    "macro_f1": 1.0,
+    "weighted_f1": 1.0,
+    "per_class": {
+      "Senang": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 200
+      },
+      "Antusias": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 200
+      },
+      "Netral": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 200
+      },
+      "Bingung": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 200
+      },
+      "Bosan": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 200
+      },
+      "Frustrasi": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 200
+      }
+    },
+    "confusion_matrix": {
+      "Senang": {
+        "Senang": 200,
+        "Antusias": 0,
+        "Netral": 0,
+        "Bingung": 0,
+        "Bosan": 0,
+        "Frustrasi": 0
+      },
+      "Antusias": {
+        "Senang": 0,
+        "Antusias": 200,
+        "Netral": 0,
+        "Bingung": 0,
+        "Bosan": 0,
+        "Frustrasi": 0
+      },
+      "Netral": {
+        "Senang": 0,
+        "Antusias": 0,
+        "Netral": 200,
+        "Bingung": 0,
+        "Bosan": 0,
+        "Frustrasi": 0
+      },
+      "Bingung": {
+        "Senang": 0,
+        "Antusias": 0,
+        "Netral": 0,
+        "Bingung": 200,
+        "Bosan": 0,
+        "Frustrasi": 0
+      },
+      "Bosan": {
+        "Senang": 0,
+        "Antusias": 0,
+        "Netral": 0,
+        "Bingung": 0,
+        "Bosan": 200,
+        "Frustrasi": 0
+      },
+      "Frustrasi": {
+        "Senang": 0,
+        "Antusias": 0,
+        "Netral": 0,
+        "Bingung": 0,
+        "Bosan": 0,
+        "Frustrasi": 200
+      }
+    }
+  },
+  "sentiment_3class": {
+    "accuracy": 1.0,
+    "macro_precision": 1.0,
+    "macro_recall": 1.0,
+    "macro_f1": 1.0,
+    "weighted_f1": 1.0,
+    "per_class": {
+      "Positif": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 400
+      },
+      "Netral": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 200
+      },
+      "Negatif": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 600
+      }
+    },
+    "confusion_matrix": {
+      "Positif": {
+        "Positif": 400,
+        "Netral": 0,
+        "Negatif": 0
+      },
+      "Netral": {
+        "Positif": 0,
+        "Netral": 200,
+        "Negatif": 0
+      },
+      "Negatif": {
+        "Positif": 0,
+        "Netral": 0,
+        "Negatif": 600
+      }
+    }
+  },
+  "multitask_consistency": {
+    "secr": 1.0,
+    "consistent_predictions": 1200,
+    "total_predictions": 1200
+  },
+  "xai_faithfulness": {
+    "num_xai_samples": 60,
+    "emotion_comprehensiveness": 0.0299,
+    "emotion_sufficiency": 0.064,
+    "sentiment_comprehensiveness": 0.0027,
+    "sentiment_sufficiency": 0.0499
+  },
+  "compute_device": "cpu",
+  "dataset_lint": {
+    "passed": true,
+    "total_rows": 12000,
+    "corrupted_word_hits": 0,
+    "shared_impact_clause_count": 6
+  }
+}
