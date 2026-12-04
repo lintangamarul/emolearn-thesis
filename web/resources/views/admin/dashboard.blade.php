@@ -404,10 +404,61 @@
     <!-- ====================================================================== -->
     <div x-show="activeTab === 'master'" x-cloak class="space-y-6">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <!-- Data Master Pengguna -->
-            <section class="bg-white rounded-2xl border border-slate-200 p-5 lg:col-span-7">
-                <h2 class="text-sm font-bold text-slate-900 mb-1">Data Master Pengguna</h2>
-                <p class="text-xs text-slate-500 mb-4">Daftar akun siswa, guru pengampu, dan pengelola riset yang terdaftar</p>
+            <!-- Data Master Pengguna + Tambah Akun -->
+            <section class="bg-white rounded-2xl border border-slate-200 p-5 lg:col-span-7 space-y-4" x-data="{ openAddUser: false }">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-900">Manajemen Akun Pengguna</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Kelola akun siswa, guru pengampu, dan pengelola riset secara aman</p>
+                    </div>
+                    <button type="button" @click="openAddUser = !openAddUser"
+                            class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold whitespace-nowrap">
+                        + Tambah Akun
+                    </button>
+                </div>
+
+                <form x-show="openAddUser" x-cloak action="{{ route('admin.users.store') }}" method="POST"
+                      class="rounded-xl border border-indigo-200 bg-indigo-50/40 p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    @csrf
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Nama Lengkap *</label>
+                        <input type="text" name="name" required placeholder="Nama lengkap pengguna" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Alamat Email *</label>
+                        <input type="email" name="email" required placeholder="nama@sekolah.sch.id" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Kata Sandi Awal (min. 8 karakter) *</label>
+                        <input type="password" name="password" required minlength="8" placeholder="Minimal 8 karakter" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Peran *</label>
+                        <select name="role" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5">
+                            <option value="murid">Siswa SMP</option>
+                            <option value="guru">Guru Pengampu</option>
+                            <option value="admin">Admin & Peneliti</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">NIS / NIP (Opsional)</label>
+                        <input type="text" name="nis_nip" placeholder="Nomor induk" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Kelas (Khusus Siswa)</label>
+                        <select name="kelas_id" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5">
+                            <option value="">-- Tidak ada --</option>
+                            @foreach($kelasList as $k)
+                                <option value="{{ $k->id }}">{{ $k->nama }} ({{ $k->tahun_ajaran }})</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="sm:col-span-2 flex justify-end gap-2 pt-1">
+                        <button type="button" @click="openAddUser = false" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold">Batal</button>
+                        <button type="submit" class="px-4 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold">Simpan Akun</button>
+                    </div>
+                </form>
+
                 <div class="overflow-x-auto max-h-96">
                     <table class="w-full text-xs">
                         <thead class="bg-slate-50 text-slate-600 border-y border-slate-200 sticky top-0">
@@ -416,6 +467,7 @@
                                 <th class="p-2.5 text-left font-bold">Email</th>
                                 <th class="p-2.5 text-left font-bold">Peran</th>
                                 <th class="p-2.5 text-left font-bold">Kelas / ID</th>
+                                <th class="p-2.5 text-center font-bold">Status</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
@@ -436,6 +488,19 @@
                                     <td class="p-2.5 text-slate-600 whitespace-nowrap">
                                         {{ $u->kelas?->nama ?? ($u->nis_nip ?? '-') }}
                                     </td>
+                                    <td class="p-2.5 text-center whitespace-nowrap">
+                                        @if($u->id === auth()->id())
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Aktif (Anda)</span>
+                                        @else
+                                            <form action="{{ route('admin.users.toggle', $u) }}" method="POST">
+                                                @csrf
+                                                <button type="submit"
+                                                        class="px-2 py-0.5 rounded-full text-[10px] font-bold border transition {{ $u->is_active ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200' : 'bg-slate-100 text-slate-500 border-slate-300 hover:bg-emerald-50 hover:text-emerald-700' }}">
+                                                    {{ $u->is_active ? 'Aktif' : 'Nonaktif' }}
+                                                </button>
+                                            </form>
+                                        @endif
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -445,8 +510,14 @@
 
             <!-- Data Master Kelas & Mata Pelajaran -->
             <section class="bg-white rounded-2xl border border-slate-200 p-5 lg:col-span-5 space-y-5">
-                <div>
-                    <h2 class="text-sm font-bold text-slate-900 mb-2">Daftar Kelas SMP</h2>
+                <div class="space-y-3">
+                    <h2 class="text-sm font-bold text-slate-900">Daftar Kelas SMP</h2>
+                    <form action="{{ route('admin.kelas.store') }}" method="POST" class="flex gap-2 text-xs">
+                        @csrf
+                        <input type="text" name="nama" required placeholder="Nama kelas (mis: IX-A)" class="flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5">
+                        <input type="text" name="tahun_ajaran" required value="2026/2027" class="w-24 rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono">
+                        <button type="submit" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold">+</button>
+                    </form>
                     <div class="grid grid-cols-2 gap-2.5">
                         @foreach($kelasList as $k)
                             <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-3">
@@ -457,8 +528,14 @@
                     </div>
                 </div>
 
-                <div>
-                    <h2 class="text-sm font-bold text-slate-900 mb-2">Mata Pelajaran</h2>
+                <div class="space-y-3 pt-3 border-t border-slate-100">
+                    <h2 class="text-sm font-bold text-slate-900">Mata Pelajaran</h2>
+                    <form action="{{ route('admin.mapel.store') }}" method="POST" class="flex gap-2 text-xs">
+                        @csrf
+                        <input type="text" name="nama" required placeholder="Nama mata pelajaran" class="flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5">
+                        <input type="text" name="kode" required placeholder="Kode" class="w-20 rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono uppercase">
+                        <button type="submit" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold">+</button>
+                    </form>
                     <div class="flex flex-wrap gap-1.5">
                         @foreach($mapelList as $mp)
                             <span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700">

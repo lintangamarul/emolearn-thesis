@@ -88,13 +88,13 @@
         </div>
     </section>
 
-    <!-- Kolom Kanan: Panel Form Login & Akses Demo -->
+    <!-- Kolom Kanan: Panel Form Login Aman (Produksi) -->
     <section class="lg:col-span-6 flex items-center justify-center p-6 sm:p-10 lg:p-14 bg-slate-50">
         <div class="w-full max-w-md space-y-6">
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
                 <div class="mb-6">
                     <h2 class="text-xl font-bold text-slate-900">Masuk ke Akun Anda</h2>
-                    <p class="text-xs text-slate-500 mt-1">Gunakan email terdaftar atau pilih akun demo di bawah untuk mencoba sesuai peran.</p>
+                    <p class="text-xs text-slate-500 mt-1">Masukkan alamat email dan kata sandi akun sekolah yang telah didaftarkan oleh Administrator.</p>
                 </div>
 
                 @if($errors->any())
@@ -112,15 +112,16 @@
                     @csrf
                     <div>
                         <label for="email" class="block text-xs font-semibold text-slate-700 mb-1.5">Alamat Email</label>
-                        <input id="email" type="email" name="email" value="{{ old('email', 'guru@emolearn.id') }}" required autocomplete="email"
+                        <input id="email" type="email" name="email" value="{{ old('email') }}" required autocomplete="email"
                                placeholder="nama@sekolah.sch.id"
                                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition">
                     </div>
 
                     <div>
                         <label for="password" class="block text-xs font-semibold text-slate-700 mb-1.5">Kata Sandi</label>
-                        <input id="password" type="password" name="password" value="password" required autocomplete="current-password"
-                               class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition">
+                        <input id="password" type="password" name="password" required autocomplete="current-password"
+                               placeholder="Masukkan kata sandi"
+                               class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition">
                     </div>
 
                     <div class="flex items-center justify-between pt-0.5">
@@ -128,7 +129,6 @@
                             <input type="checkbox" name="remember" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
                             <span>Ingat saya di perangkat ini</span>
                         </label>
-                        <span class="text-[11px] text-slate-400">Password demo: <code class="font-mono text-slate-600">password</code></span>
                     </div>
 
                     <button type="submit"
@@ -137,60 +137,18 @@
                     </button>
                 </form>
 
-                <!-- Akses Cepat Akun Demo (1 Klik) -->
-                <div class="mt-7 pt-6 border-t border-slate-200">
-                    <div class="flex items-center justify-between mb-3">
-                        <span class="text-xs font-bold text-slate-700">Akses Cepat Akun Demo (1 Klik)</span>
-                        <span class="text-[11px] text-slate-400">Simulasi peran</span>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                        <form action="{{ route('login.demo') }}" method="POST">
-                            @csrf
-                            <input type="hidden" name="email" value="murid1@emolearn.id">
-                            <button type="submit"
-                                    class="w-full h-full text-left sm:text-center p-3 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100/80 hover:border-emerald-300 transition group">
-                                <div class="w-8 h-8 sm:mx-auto rounded-lg bg-emerald-600 text-white flex items-center justify-center mb-2">
-                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422A12.083 12.083 0 0112 21a12.083 12.083 0 01-6.16-10.422L12 14z" />
-                                    </svg>
-                                </div>
-                                <div class="text-xs font-bold text-emerald-950">Siswa SMP</div>
-                                <div class="text-[11px] text-emerald-700/80 mt-0.5">Isi refleksi</div>
-                            </button>
-                        </form>
-
-                        <form action="{{ route('login.demo') }}" method="POST">
-                            @csrf
-                            <input type="hidden" name="email" value="guru@emolearn.id">
-                            <button type="submit"
-                                    class="w-full h-full text-left sm:text-center p-3 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100/80 hover:border-indigo-300 transition group">
-                                <div class="w-8 h-8 sm:mx-auto rounded-lg bg-indigo-600 text-white flex items-center justify-center mb-2">
-                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                    </svg>
-                                </div>
-                                <div class="text-xs font-bold text-indigo-950">Guru Pengampu</div>
-                                <div class="text-[11px] text-indigo-700/80 mt-0.5">Analitik kelas</div>
-                            </button>
-                        </form>
-
-                        <form action="{{ route('login.demo') }}" method="POST">
-                            @csrf
-                            <input type="hidden" name="email" value="admin@emolearn.id">
-                            <button type="submit"
-                                    class="w-full h-full text-left sm:text-center p-3 rounded-xl border border-slate-300 bg-slate-100/80 hover:bg-slate-200/80 hover:border-slate-400 transition group">
-                                <div class="w-8 h-8 sm:mx-auto rounded-lg bg-slate-800 text-white flex items-center justify-center mb-2">
-                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                    </svg>
-                                </div>
-                                <div class="text-xs font-bold text-slate-900">Admin & Peneliti</div>
-                                <div class="text-[11px] text-slate-600 mt-0.5">Tata kelola</div>
-                            </button>
-                        </form>
+                <!-- Info Bantuan Akses Produksi -->
+                <div class="mt-6 pt-5 border-t border-slate-200 text-xs text-slate-500 space-y-2">
+                    <div class="flex items-start gap-2.5 rounded-xl bg-slate-50 border border-slate-200/80 p-3.5">
+                        <svg class="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
+                        <div>
+                            <div class="font-semibold text-slate-700">Akses Terlindungi Berbasis Peran (RBAC)</div>
+                            <p class="mt-0.5 leading-relaxed">
+                                Setiap akun Siswa, Guru, dan Admin wajib masuk menggunakan kredensial terverifikasi. Hubungi Administrator jika belum memiliki akun atau perlu reset kata sandi.
+                            </p>
+                        </div>
                     </div>
                 </div>
             </div>

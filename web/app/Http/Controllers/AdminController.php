@@ -14,6 +14,8 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -161,6 +163,77 @@ class AdminController extends Controller
         }, $fileName, [
             'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
+    }
+
+    public function storeUser(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:150', 'unique:users,email'],
+            'password' => ['required', Password::min(8)],
+            'role' => ['required', 'in:admin,guru,murid'],
+            'nis_nip' => ['nullable', 'string', 'max:50'],
+            'kelas_id' => ['nullable', 'exists:kelas,id'],
+        ]);
+
+        $newUser = User::create([
+            'name' => trim($data['name']),
+            'email' => mb_strtolower(trim($data['email'])),
+            'password' => Hash::make($data['password']),
+            'role' => $data['role'],
+            'nis_nip' => $data['nis_nip'] ?? null,
+            'kelas_id' => $data['role'] === 'murid' ? ($data['kelas_id'] ?? null) : null,
+            'is_active' => true,
+        ]);
+
+        AuditLog::record(Auth::id(), 'tambah_pengguna', 'users:' . $newUser->id, [
+            'role' => $newUser->role,
+            'email' => $newUser->email,
+        ]);
+
+        return back()->with('status', "Akun {$newUser->role_label} untuk '{$newUser->clean_name}' berhasil dibuat.");
+    }
+
+    public function toggleUserActive(User $user): RedirectResponse
+    {
+        if ((int) $user->id === (int) Auth::id()) {
+            return back()->withErrors(['user' => 'Anda tidak dapat menonaktifkan akun Anda sendiri.']);
+        }
+
+        $user->update(['is_active' => ! $user->is_active]);
+        AuditLog::record(Auth::id(), 'ubah_status_pengguna', 'users:' . $user->id, [
+            'is_active' => $user->is_active,
+        ]);
+
+        $statusLabel = $user->is_active ? 'diaktifkan' : 'dinonaktifkan';
+
+        return back()->with('status', "Akun '{$user->clean_name}' berhasil {$statusLabel}.");
+    }
+
+    public function storeKelas(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'nama' => ['required', 'string', 'max:50'],
+            'tahun_ajaran' => ['required', 'string', 'max:20'],
+        ]);
+
+        $kelas = Kelas::create($data);
+        AuditLog::record(Auth::id(), 'tambah_kelas', 'kelas:' . $kelas->id, $data);
+
+        return back()->with('status', "Kelas '{$kelas->nama}' berhasil ditambahkan.");
+    }
+
+    public function storeMapel(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'nama' => ['required', 'string', 'max:100'],
+            'kode' => ['required', 'string', 'max:30'],
+        ]);
+
+        $mapel = MataPelajaran::create($data);
+        AuditLog::record(Auth::id(), 'tambah_mapel', 'mata_pelajaran:' . $mapel->id, $data);
+
+        return back()->with('status', "Mata pelajaran '{$mapel->nama}' berhasil ditambahkan.");
     }
 }
 

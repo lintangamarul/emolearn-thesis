@@ -25,26 +25,46 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class GuruController extends Controller
 {
+    protected function authorizeSessionAccess(SesiRefleksi $sesi): void
+    {
+        $user = Auth::user();
+        if (! $user->isAdmin() && (int) $sesi->guru_id !== (int) $user->id) {
+            abort(403, 'Anda tidak memiliki izin mengakses sesi refleksi guru lain.');
+        }
+    }
+
     public function dashboard(Request $request, AggregateService $aggregateService): View
     {
+        $user = Auth::user();
         $selectedSesiId = $request->query('sesi_id');
-        $sesiList = SesiRefleksi::with(['kelas', 'mapel', 'opsiMedia'])
+
+        $sesiQuery = SesiRefleksi::with(['kelas', 'mapel', 'opsiMedia'])
             ->withCount('refleksi')
-            ->latest()
-            ->get();
+            ->latest();
+
+        if (! $user->isAdmin()) {
+            $sesiQuery->where('guru_id', $user->id);
+        }
+
+        $sesiList = $sesiQuery->get();
+        $allowedSesiIds = $sesiList->pluck('id')->all();
 
         $refleksiQuery = Refleksi::with(['sesi.kelas', 'sesi.mapel', 'murid', 'mediaUtama', 'prediksi'])
+            ->whereIn('sesi_id', $allowedSesiIds)
             ->latest('submitted_at');
 
-        if ($selectedSesiId) {
-            $refleksiQuery->where('sesi_id', $selectedSesiId);
+        if ($selectedSesiId && in_array((int) $selectedSesiId, $allowedSesiIds, true)) {
+            $refleksiQuery->where('sesi_id', (int) $selectedSesiId);
+        } elseif ($selectedSesiId) {
+            $selectedSesiId = null;
         }
 
         $refleksis = $refleksiQuery->get();
         $summary = $aggregateService->summarizeReflections($refleksis);
 
         $rekomendasis = Rekomendasi::with(['sesi.kelas', 'sesi.mapel', 'media'])
-            ->when($selectedSesiId, fn ($q) => $q->where('sesi_id', $selectedSesiId))
+            ->whereIn('sesi_id', $allowedSesiIds)
+            ->when($selectedSesiId, fn ($q) => $q->where('sesi_id', (int) $selectedSesiId))
             ->latest()
             ->get();
 
@@ -104,6 +124,7 @@ class GuruController extends Controller
 
     public function toggleSessionStatus(SesiRefleksi $sesi): RedirectResponse
     {
+        $this->authorizeSessionAccess($sesi);
         $newStatus = $sesi->status === 'dibuka' ? 'ditutup' : 'dibuka';
         $sesi->update([
             'status' => $newStatus,
@@ -118,6 +139,7 @@ class GuruController extends Controller
         AggregateService $aggregateService,
         RecommendationEngine $recommendationEngine
     ): View {
+        $this->authorizeSessionAccess($sesi);
         $sesi->load(['kelas', 'mapel', 'guru', 'opsiMedia']);
         $refleksis = $sesi->refleksi()
             ->with(['murid', 'mediaUtama', 'prediksi', 'anotasi.annotator'])
@@ -152,6 +174,10 @@ class GuruController extends Controller
         Refleksi $refleksi,
         RecommendationEngine $recommendationEngine
     ): RedirectResponse {
+        if ($refleksi->sesi) {
+            $this->authorizeSessionAccess($refleksi->sesi);
+        }
+
         $data = $request->validate([
             'label_emosi' => ['required', 'in:Senang,Antusias,Netral,Bingung,Bosan,Frustrasi'],
             'label_sentimen' => ['nullable', 'in:Positif,Netral,Negatif'],
@@ -195,6 +221,10 @@ class GuruController extends Controller
 
     public function flagForReview(Refleksi $refleksi): RedirectResponse
     {
+        if ($refleksi->sesi) {
+            $this->authorizeSessionAccess($refleksi->sesi);
+        }
+
         if ($refleksi->prediksi) {
             $newState = ! $refleksi->prediksi->needs_review;
             $refleksi->prediksi->update(['needs_review' => $newState]);
@@ -215,6 +245,10 @@ class GuruController extends Controller
 
     public function updateRecommendationStatus(Request $request, Rekomendasi $rekomendasi): RedirectResponse
     {
+        if ($rekomendasi->sesi) {
+            $this->authorizeSessionAccess($rekomendasi->sesi);
+        }
+
         $data = $request->validate([
             'status' => ['required', 'in:baru,dibaca,ditindaklanjuti'],
         ]);
@@ -229,6 +263,7 @@ class GuruController extends Controller
 
     public function exportSessionCsv(SesiRefleksi $sesi): StreamedResponse
     {
+        $this->authorizeSessionAccess($sesi);
         $refleksis = $sesi->refleksi()->with(['murid', 'mediaUtama', 'prediksi'])->get();
         AuditLog::record(Auth::id(), 'ekspor_laporan_csv_sesi', 'sesi_refleksi:' . $sesi->id);
 
@@ -291,8 +326,16 @@ class GuruController extends Controller
 
     public function showImportForm(): View
     {
-        $sesiList = SesiRefleksi::with(['kelas', 'mapel'])->latest()->get();
-        $riwayatBatch = ImporBatch::with(['sesi', 'pengunggah'])->latest()->take(10)->get();
+        $user = Auth::user();
+        $sesiList = SesiRefleksi::with(['kelas', 'mapel'])
+            ->when(! $user->isAdmin(), fn ($q) => $q->where('guru_id', $user->id))
+            ->latest()
+            ->get();
+        $riwayatBatch = ImporBatch::with(['sesi', 'pengunggah'])
+            ->when(! $user->isAdmin(), fn ($q) => $q->where('pengunggah_id', $user->id))
+            ->latest()
+            ->take(10)
+            ->get();
 
         return view('guru.import', [
             'sesiList' => $sesiList,
@@ -308,12 +351,23 @@ class GuruController extends Controller
             'csv_file' => ['required', 'file', 'max:5120'],
         ]);
 
+        $targetSesi = SesiRefleksi::findOrFail($request->input('sesi_id'));
+        $this->authorizeSessionAccess($targetSesi);
+
         $file = $request->file('csv_file');
         $content = file_get_contents($file->getRealPath());
         $preview = $importService->parseCsvPreview($content, 5);
 
-        $sesiList = SesiRefleksi::with(['kelas', 'mapel'])->latest()->get();
-        $riwayatBatch = ImporBatch::with(['sesi', 'pengunggah'])->latest()->take(10)->get();
+        $user = Auth::user();
+        $sesiList = SesiRefleksi::with(['kelas', 'mapel'])
+            ->when(! $user->isAdmin(), fn ($q) => $q->where('guru_id', $user->id))
+            ->latest()
+            ->get();
+        $riwayatBatch = ImporBatch::with(['sesi', 'pengunggah'])
+            ->when(! $user->isAdmin(), fn ($q) => $q->where('pengunggah_id', $user->id))
+            ->latest()
+            ->take(10)
+            ->get();
 
         return view('guru.import', [
             'sesiList' => $sesiList,
@@ -341,6 +395,7 @@ class GuruController extends Controller
         ]);
 
         $sesi = SesiRefleksi::findOrFail($data['sesi_id']);
+        $this->authorizeSessionAccess($sesi);
         $csvContent = base64_decode($data['raw_csv_base64'], true) ?: '';
 
         $mapping = [

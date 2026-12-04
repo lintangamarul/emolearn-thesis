@@ -74,11 +74,13 @@ class GoogleFormsImportService
 
         foreach ($headers as $h) {
             $lower = mb_strtolower($h);
-            if ($mapping['teks'] === '' && preg_match('/(refleksi|teks|text|ceritakan|pengalaman|perasaan|ulasan|komentar)/', $lower)) {
+            if ($mapping['teks'] === '' && preg_match('/(ceritakan|refleksi|teks|text|pengalaman|ulasan|komentar|saran dan masukan)/', $lower)) {
                 $mapping['teks'] = $h;
-            } elseif ($mapping['nama_atau_email'] === '' && preg_match('/(nama|email|nis|siswa|murid|name)/', $lower)) {
+            } elseif ($mapping['emosi_mandiri'] === '' && preg_match('/(bagaimana perasaanmu|label|emosi|emotion|perasaan)/', $lower)) {
+                $mapping['emosi_mandiri'] = $h;
+            } elseif ($mapping['nama_atau_email'] === '' && preg_match('/(nama lengkap|nama|email|nis|siswa|murid|name)/', $lower) && ! str_contains($lower, 'sekolah')) {
                 $mapping['nama_atau_email'] = $h;
-            } elseif ($mapping['media'] === '' && preg_match('/(media|aplikasi|platform)/', $lower)) {
+            } elseif ($mapping['media'] === '' && preg_match('/(jenis interaksi|media|aplikasi|platform)/', $lower)) {
                 $mapping['media'] = $h;
             } elseif ($mapping['dimensi_interaksi'] === '' && preg_match('/(aspek|aspect|dimensi|bagian)/', $lower)) {
                 $mapping['dimensi_interaksi'] = $h;
@@ -86,8 +88,6 @@ class GoogleFormsImportService
                 $mapping['skala_paham'] = $h;
             } elseif ($mapping['skala_nyaman'] === '' && preg_match('/(nyaman|mudah)/', $lower)) {
                 $mapping['skala_nyaman'] = $h;
-            } elseif ($mapping['emosi_mandiri'] === '' && preg_match('/(label|emosi|emotion)/', $lower)) {
-                $mapping['emosi_mandiri'] = $h;
             }
         }
 
@@ -153,8 +153,8 @@ class GoogleFormsImportService
                 }
                 $totalBaris++;
 
-                // Batasi maksimal 250 baris per impor sinkron agar responsif
-                if ($totalBaris > 250) {
+                // Batasi maksimal 2.000 baris per impor agar mendukung kuesioner skala besar
+                if ($totalBaris > 2000) {
                     break;
                 }
 
@@ -178,7 +178,7 @@ class GoogleFormsImportService
                 }
 
                 $mediaInput = mb_strtolower($getVal($row, 'media'));
-                $mediaId = $mediaCatalog[$mediaInput] ?? $defaultMediaId;
+                $mediaId = $this->resolveMediaId($mediaInput, $mediaCatalog->all(), $defaultMediaId);
 
                 $dimInput = mb_strtolower($getVal($row, 'dimensi_interaksi'));
                 $dimensi = 'konten_materi';
@@ -197,10 +197,7 @@ class GoogleFormsImportService
                 $paham = max(1, min(5, $paham));
                 $nyaman = max(1, min(5, $nyaman));
 
-                $emosiMandiri = ucfirst(mb_strtolower($getVal($row, 'emosi_mandiri')));
-                if (! isset(Refleksi::EMOTION_TO_SENTIMENT[$emosiMandiri])) {
-                    $emosiMandiri = null;
-                }
+                $emosiMandiri = $this->normalizeEmotionFromQuestionnaire($getVal($row, 'emosi_mandiri'));
                 $sentimenMandiri = $emosiMandiri ? Refleksi::EMOTION_TO_SENTIMENT[$emosiMandiri] : null;
 
                 $ref = Refleksi::create([
@@ -251,6 +248,58 @@ class GoogleFormsImportService
         app(RecommendationEngine::class)->evaluateForSession($sesi);
 
         return $batch;
+    }
+
+    /**
+     * Memetakan label kuesioner Google Forms nyata (termasuk multi-pilihan & typo 'Frustasi')
+     * ke 6 kelas emosi kanonik: Senang, Antusias, Netral, Bingung, Bosan, Frustrasi.
+     */
+    public function normalizeEmotionFromQuestionnaire(string $raw): ?string
+    {
+        $lower = mb_strtolower(trim($raw));
+        if ($lower === '') {
+            return null;
+        }
+
+        // Prioritaskan deteksi emosi negatif ketika siswa memilih kombinasi campuran
+        if (str_contains($lower, 'frust')) {
+            return 'Frustrasi';
+        }
+        if (str_contains($lower, 'bingung')) {
+            return 'Bingung';
+        }
+        if (str_contains($lower, 'bosan') || str_contains($lower, 'bosen')) {
+            return 'Bosan';
+        }
+        if (str_contains($lower, 'antusias') || str_contains($lower, 'semangat')) {
+            return 'Antusias';
+        }
+        if (str_contains($lower, 'senang') || str_contains($lower, 'suka')) {
+            return 'Senang';
+        }
+        if (str_contains($lower, 'netral')) {
+            return 'Netral';
+        }
+
+        return null;
+    }
+
+    protected function resolveMediaId(string $mediaInput, array $mediaCatalog, ?int $defaultMediaId): ?int
+    {
+        if ($mediaInput === '') {
+            return $defaultMediaId;
+        }
+        if (isset($mediaCatalog[$mediaInput])) {
+            return $mediaCatalog[$mediaInput];
+        }
+
+        foreach ($mediaCatalog as $name => $id) {
+            if ($name !== 'lainnya' && (str_contains($mediaInput, $name) || str_contains($name, $mediaInput))) {
+                return $id;
+            }
+        }
+
+        return $defaultMediaId;
     }
 }
 

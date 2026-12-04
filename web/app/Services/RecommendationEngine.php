@@ -17,7 +17,7 @@ class RecommendationEngine
         $withPred = $refleksis->filter(fn ($r) => $r->prediksi && $r->prediksi->status === 'done');
         $total = $withPred->count();
 
-        $minSamples = (int) Pengaturan::getValue('rekomendasi_min_sampel', 3);
+        $minSamples = (int) Pengaturan::getValue('rekomendasi_min_sampel', 5);
         if ($total < $minSamples) {
             return [];
         }
@@ -185,6 +185,29 @@ class RecommendationEngine
                     'percentage' => $pctPositif,
                 ],
                 'dasar' => ['total_sampel' => $total, 'count' => $sentCounts['Positif']],
+                'status' => 'baru',
+            ]);
+        }
+
+        // Aturan 6 (Tabel 3.9 Bab 3): Skala pemahaman < 3 namun sentimen positif (illusion of competence)
+        $lowUnderstandPositiveCount = $withPred->filter(
+            fn ($r) => $r->skala_paham < 3 && $r->prediksi->label_sentimen === 'Positif'
+        )->count();
+        if ($lowUnderstandPositiveCount >= 2 || ($total > 0 && ($lowUnderstandPositiveCount / $total) >= 0.20)) {
+            $pctMismatch = $pct($lowUnderstandPositiveCount);
+            $created[] = Rekomendasi::create([
+                'sesi_id' => $sesi->id,
+                'dimensi_interaksi' => 'konten_materi',
+                'tipe' => 'Validasi Pemahaman vs Perasaan Positif',
+                'tujuan' => 'guru',
+                'severity' => 'sedang',
+                'pesan' => "Terdapat {$lowUnderstandPositiveCount} siswa ({$pctMismatch}%) dengan sentimen positif namun tingkat pemahaman masih rendah (< 3). Periksa kemungkinan ketidaksesuaian antara kesenangan memakai media dan penguasaan konsep inti melalui kuis diagnostik singkat.",
+                'bukti_xai' => [
+                    'trigger_phrases' => ['pemahaman < 3', 'sentimen positif'],
+                    'dominant_emotion' => 'Positif (Pemahaman Rendah)',
+                    'percentage' => $pctMismatch,
+                ],
+                'dasar' => ['total_sampel' => $total, 'count' => $lowUnderstandPositiveCount],
                 'status' => 'baru',
             ]);
         }

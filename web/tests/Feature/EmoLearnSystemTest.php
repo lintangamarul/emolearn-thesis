@@ -172,5 +172,79 @@ class EmoLearnSystemTest extends TestCase
 
         $this->assertTrue($refleksi->prediksi->fresh()->needs_review);
     }
+
+    public function test_demo_login_route_is_removed_and_inactive_users_cannot_login(): void
+    {
+        // Route demo tanpa password tidak boleh ada lagi di produksi
+        $this->post('/login/demo', ['email' => 'admin@emolearn.id'])
+            ->assertStatus(404);
+
+        // Akun nonaktif ditolak walau password benar
+        $guru = User::where('email', 'guru@emolearn.id')->firstOrFail();
+        $guru->update(['is_active' => false]);
+
+        $this->post(route('login.post'), [
+            'email' => 'guru@emolearn.id',
+            'password' => 'password',
+        ])->assertSessionHasErrors('email');
+        $this->assertGuest();
+    }
+
+    public function test_guru_cannot_access_another_gurus_session_and_admin_can_create_user(): void
+    {
+        $otherGuru = User::create([
+            'name' => 'Guru Lain',
+            'email' => 'guru2@emolearn.id',
+            'password' => bcrypt('SecretPass123'),
+            'role' => 'guru',
+            'is_active' => true,
+        ]);
+
+        $sesi = SesiRefleksi::firstOrFail();
+        $this->actingAs($otherGuru)
+            ->get(route('guru.sesi.show', $sesi))
+            ->assertStatus(403);
+
+        $admin = User::where('email', 'admin@emolearn.id')->firstOrFail();
+        $this->actingAs($admin)
+            ->post(route('admin.users.store'), [
+                'name' => 'Siswa Baru',
+                'email' => 'siswa.baru@emolearn.id',
+                'password' => 'PasswordKuat2026',
+                'role' => 'murid',
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'siswa.baru@emolearn.id',
+            'role' => 'murid',
+        ]);
+    }
+
+    public function test_google_forms_import_handles_real_questionnaire_multi_emotion_format(): void
+    {
+        $guru = User::where('email', 'guru@emolearn.id')->firstOrFail();
+        $sesi = SesiRefleksi::firstOrFail();
+
+        $csvContent = "Timestamp,Nama Lengkap,Kelas,Jenis Interaksi Media Pembelajaran,Bagaimana perasaanmu saat menggunakan media pembelajaran digital tersebut,\"Ceritakan cara rinci pengalamanmu: Bagian atau fitur mana\",Nam Sekolah\n"
+            . "2026-11-01,Reihan Maulana,9D,Scratch,\"Senang/suka, Antusias/Bersemangat, Frustasi\",\"Fitur yang disukai bisa eksperimen coding tetapi tata letak instruksi membingungkan dan bikin frustrasi\",SMPN 1 Semarang\n";
+
+        $this->actingAs($guru)->post(route('guru.import.process'), [
+            'sesi_id' => $sesi->id,
+            'file_name' => 'kuesioner_nyata.csv',
+            'raw_csv_base64' => base64_encode($csvContent),
+            'map_teks' => 'Ceritakan cara rinci pengalamanmu: Bagian atau fitur mana',
+            'map_nama_atau_email' => 'Nama Lengkap',
+            'map_media' => 'Jenis Interaksi Media Pembelajaran',
+            'map_emosi_mandiri' => 'Bagaimana perasaanmu saat menggunakan media pembelajaran digital tersebut',
+        ])->assertRedirect(route('guru.sesi.show', $sesi));
+
+        $this->assertDatabaseHas('refleksi', [
+            'sesi_id' => $sesi->id,
+            'nama_responden_impor' => 'Reihan Maulana',
+            'emosi_mandiri' => 'Frustrasi',
+            'sentimen_mandiri' => 'Negatif',
+        ]);
+    }
 }
 
