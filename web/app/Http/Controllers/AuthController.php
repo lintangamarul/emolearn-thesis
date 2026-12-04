@@ -7,6 +7,8 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 class AuthController extends Controller
@@ -17,13 +19,7 @@ class AuthController extends Controller
             return $this->redirectByRole(Auth::user());
         }
 
-        $demoUsers = User::whereIn('email', [
-            'guru@emolearn.id',
-            'murid1@emolearn.id',
-            'admin@emolearn.id',
-        ])->get();
-
-        return view('auth.login', compact('demoUsers'));
+        return view('auth.login');
     }
 
     public function login(Request $request): RedirectResponse
@@ -33,11 +29,23 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        if (Auth::attempt($credentials, $request->boolean('remember'))) {
+        $user = User::where('email', $credentials['email'])->first();
+        if ($user && ! $user->is_active) {
+            return back()->withErrors([
+                'email' => 'Akun Anda sedang dinonaktifkan. Hubungi Administrator sekolah.',
+            ])->onlyInput('email');
+        }
+
+        if (Auth::attempt([
+            'email' => $credentials['email'],
+            'password' => $credentials['password'],
+            'is_active' => true,
+        ], $request->boolean('remember'))) {
             $request->session()->regenerate();
-            $user = Auth::user();
-            AuditLog::record($user->id, 'login', 'users:' . $user->id);
-            return $this->redirectByRole($user);
+            $authenticated = Auth::user();
+            AuditLog::record($authenticated->id, 'login', 'users:' . $authenticated->id);
+
+            return $this->redirectByRole($authenticated);
         }
 
         return back()->withErrors([
@@ -45,18 +53,24 @@ class AuthController extends Controller
         ])->onlyInput('email');
     }
 
-    public function quickDemoLogin(Request $request): RedirectResponse
+    public function updatePassword(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'email' => ['required', 'email'],
+            'current_password' => ['required', 'string'],
+            'password' => ['required', 'confirmed', Password::min(8)],
         ]);
 
-        $user = User::where('email', $data['email'])->firstOrFail();
-        Auth::login($user);
-        $request->session()->regenerate();
-        AuditLog::record($user->id, 'quick_demo_login', 'users:' . $user->id);
+        $user = Auth::user();
+        if (! Hash::check($data['current_password'], $user->password)) {
+            return back()->withErrors([
+                'current_password' => 'Kata sandi saat ini tidak sesuai.',
+            ]);
+        }
 
-        return $this->redirectByRole($user);
+        $user->update(['password' => Hash::make($data['password'])]);
+        AuditLog::record($user->id, 'ubah_password', 'users:' . $user->id);
+
+        return back()->with('status', 'Kata sandi akun Anda berhasil diperbarui.');
     }
 
     public function logout(Request $request): RedirectResponse
@@ -80,4 +94,3 @@ class AuthController extends Controller
         };
     }
 }
-

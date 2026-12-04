@@ -133,6 +133,8 @@ class MuridController extends Controller
     public function showForm(SesiRefleksi $sesi): View|RedirectResponse
     {
         $user = Auth::user();
+        $this->authorizeStudentSession($user, $sesi);
+
         $existing = Refleksi::where('sesi_id', $sesi->id)
             ->where('murid_id', $user->id)
             ->first();
@@ -140,6 +142,11 @@ class MuridController extends Controller
         if ($existing) {
             return redirect()->route('murid.dashboard')
                 ->with('status', 'Kamu sudah mengisi refleksi untuk sesi ini.');
+        }
+
+        if ($sesi->status !== 'dibuka') {
+            return redirect()->route('murid.dashboard')
+                ->with('status', 'Sesi refleksi ini sudah ditutup oleh Bapak/Ibu Guru.');
         }
 
         $opsiMedia = $sesi->opsiMedia()->where('is_active', true)->get();
@@ -157,6 +164,12 @@ class MuridController extends Controller
     public function submitForm(Request $request, SesiRefleksi $sesi): RedirectResponse
     {
         $user = Auth::user();
+        $this->authorizeStudentSession($user, $sesi);
+
+        if ($sesi->status !== 'dibuka') {
+            return redirect()->route('murid.dashboard')
+                ->with('status', 'Sesi refleksi ini sudah ditutup sehingga tidak dapat menerima jawaban baru.');
+        }
 
         $data = $request->validate([
             'media_utama_id' => ['required', 'exists:media_pembelajaran,id'],
@@ -205,6 +218,13 @@ class MuridController extends Controller
 
         return redirect()->route('murid.dashboard')
             ->with('status', 'Terima kasih! Refleksi interaksi belajarmu berhasil dikirim.');
+    }
+
+    protected function authorizeStudentSession($user, SesiRefleksi $sesi): void
+    {
+        if (! $user->isAdmin() && $user->kelas_id && (int) $sesi->kelas_id !== (int) $user->kelas_id) {
+            abort(403, 'Sesi refleksi ini bukan untuk kelas Anda.');
+        }
     }
 }
 

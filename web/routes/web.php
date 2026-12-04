@@ -11,6 +11,7 @@ Route::get('/', function () {
     if (! Auth::check()) {
         return redirect()->route('login');
     }
+
     return match (Auth::user()->role) {
         'admin' => redirect()->route('admin.dashboard'),
         'guru' => redirect()->route('guru.dashboard'),
@@ -18,10 +19,18 @@ Route::get('/', function () {
     };
 });
 
-Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.post');
-Route::post('/login/demo', [AuthController::class, 'quickDemoLogin'])->name('login.demo');
-Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+// Autentikasi Standar (Rate-Limited, Tanpa Bypass Demo)
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])
+        ->middleware('throttle:10,1')
+        ->name('login.post');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::post('/akun/password', [AuthController::class, 'updatePassword'])->name('account.password');
+});
 
 // Role: Murid
 Route::middleware(['auth', 'role:murid,admin'])->prefix('murid')->name('murid.')->group(function () {
@@ -30,7 +39,7 @@ Route::middleware(['auth', 'role:murid,admin'])->prefix('murid')->name('murid.')
     Route::post('/sesi/{sesi}/refleksi', [MuridController::class, 'submitForm'])->name('submit');
 });
 
-// Role: Guru (dan Admin dapat mengakses tampilan Guru)
+// Role: Guru (dan Admin untuk pemantauan)
 Route::middleware(['auth', 'role:guru,admin'])->prefix('guru')->name('guru.')->group(function () {
     Route::get('/', [GuruController::class, 'dashboard'])->name('dashboard');
     Route::post('/sesi', [GuruController::class, 'storeSession'])->name('sesi.store');
@@ -41,7 +50,7 @@ Route::middleware(['auth', 'role:guru,admin'])->prefix('guru')->name('guru.')->g
     Route::post('/refleksi/{refleksi}/flag-review', [GuruController::class, 'flagForReview'])->name('refleksi.flag');
     Route::post('/rekomendasi/{rekomendasi}/status', [GuruController::class, 'updateRecommendationStatus'])->name('rekomendasi.status');
 
-    // Impor CSV Google Forms (MVP - Q10 & Q14)
+    // Impor CSV Google Forms (Dynamic Column Mapper)
     Route::get('/impor-csv', [GuruController::class, 'showImportForm'])->name('import.form');
     Route::post('/impor-csv/preview', [GuruController::class, 'previewImportCsv'])->name('import.preview');
     Route::post('/impor-csv/process', [GuruController::class, 'processImportCsv'])->name('import.process');
@@ -57,4 +66,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/media', [AdminController::class, 'storeMedia'])->name('media.store');
     Route::post('/model/{model}/activate', [AdminController::class, 'activateModel'])->name('model.activate');
     Route::get('/dataset/export', [AdminController::class, 'exportAnonymizedDataset'])->name('dataset.export');
+
+    // Manajemen Akun & Master Data Produksi
+    Route::post('/users', [AdminController::class, 'storeUser'])->name('users.store');
+    Route::post('/users/{user}/toggle', [AdminController::class, 'toggleUserActive'])->name('users.toggle');
+    Route::post('/kelas', [AdminController::class, 'storeKelas'])->name('kelas.store');
+    Route::post('/mapel', [AdminController::class, 'storeMapel'])->name('mapel.store');
 });

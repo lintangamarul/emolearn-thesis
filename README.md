@@ -10,7 +10,9 @@ Siswa mengisi form refleksi setelah belajar digital → teks diklasifikasikan **
 - Emosi: Senang · Antusias · Netral · Bingung · Bosan · Frustrasi
 - 4 dimensi interaksi: `konten_materi`, `antarmuka_ui`, `sistem_teknis`, `metode_interaksi`
 
-Rencana lengkap: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) · Panduan anotasi: [docs/PANDUAN_ANOTASI_MULTITASK_XAI.md](docs/PANDUAN_ANOTASI_MULTITASK_XAI.md)
+Rencana lengkap: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) · Indeks dokumentasi: [docs/README.md](docs/README.md)
+- Panduan Pengguna per Peran: [Siswa](docs/PANDUAN_PENGGUNA_SISWA.md) · [Guru](docs/PANDUAN_PENGGUNA_GURU.md) · [Admin & Peneliti](docs/PANDUAN_PENGGUNA_ADMIN.md)
+- Referensi Teknis ML/AI/XAI untuk Naskah Tesis: [DOKUMENTASI_TEKNIS_ML_AI_TESIS.md](docs/DOKUMENTASI_TEKNIS_ML_AI_TESIS.md) · [Panduan Anotasi](docs/PANDUAN_ANOTASI_MULTITASK_XAI.md)
 
 ## Struktur Repositori
 
@@ -39,7 +41,7 @@ touch database/database.sqlite        # jika DB_CONNECTION=sqlite
 php artisan migrate:fresh --seed
 php artisan serve                     # http://127.0.0.1:8000
 ```
-Akun demo (password `password`): `admin@emolearn.id`, `guru@emolearn.id`, `murid1@emolearn.id`.
+Akun awal seeder (set kata sandi melalui `.env`: `SEED_ADMIN_PASSWORD`, `SEED_GURU_PASSWORD`, `SEED_MURID_PASSWORD`; default lokal: `EmoLearnAdmin#2026`, `EmoLearnGuru#2026`, `EmoLearnSiswa#2026`): `admin@emolearn.id`, `guru@emolearn.id`, `murid1@emolearn.id`. Seluruh bypass/mode demo tanpa kata sandi telah dihapus dan login dilindungi rate-limiting + RBAC.
 
 Aplikasi memanggil FastAPI (`ML_SERVICE_URL`); jika tidak aktif, otomatis memakai jembatan CLI Python (`ml/src/emolearn_ml/cli_predict.py`), lalu fallback PHP.
 

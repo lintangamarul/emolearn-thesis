@@ -92,7 +92,13 @@ class WordSpan:
 
 
 class TextNormalizer:
-    """Pipeline preprocessing teks refleksi siswa (Varian A & Varian B)."""
+    """Pipeline preprocessing teks refleksi siswa (Selaras Tabel 3.5 Bab 3).
+
+    Varian yang didukung:
+    - 'minimal'          : Varian A Bab 3 — case folding + cleaning URL/mention/karakter khusus (tanpa normalisasi slang)
+    - 'normalized' / 'A' : Varian B Bab 3 — Varian A + normalisasi slang berbasis regex batas kata & penyederhanaan huruf berulang
+    - 'stopword_removed' / 'B': Varian Ablasi — Varian B + penghapusan stopword (kecuali kata negasi)
+    """
 
     URL_PATTERN = re.compile(r"https?://\S+|www\.\S+", re.IGNORECASE)
     MENTION_PATTERN = re.compile(r"@\w+")
@@ -100,8 +106,9 @@ class TextNormalizer:
     WORD_TOKEN_PATTERN = re.compile(r"\S+")
 
     def __init__(self, variant: str = "A"):
-        if variant not in ("A", "B"):
-            raise ValueError("Variant harus 'A' (tanpa stopword removal) atau 'B' (+ stopword removal).")
+        valid = ("minimal", "normalized", "stopword_removed", "A", "B")
+        if variant not in valid:
+            raise ValueError(f"Variant harus salah satu dari {valid}.")
         self.variant = variant
 
     def normalize_word(self, raw_word: str) -> str:
@@ -109,6 +116,8 @@ class TextNormalizer:
         stripped = re.sub(r"^[^\w]+|[^\w]+$", "", raw_word, flags=re.UNICODE).lower()
         if not stripped:
             return ""
+        if self.variant == "minimal":
+            return stripped
         # Normalisasi huruf berulang (mis. "bangetttt" -> "banget")
         collapsed = self.ELONGATION_PATTERN.sub(r"\1", stripped)
         return SLANG_DICTIONARY.get(collapsed, collapsed)
@@ -140,7 +149,7 @@ class TextNormalizer:
             w = sp.normalized
             if not w:
                 continue
-            if self.variant == "B":
+            if self.variant in ("B", "stopword_removed"):
                 if w in INDONESIAN_STOPWORDS and w not in NEGATION_WORDS:
                     continue
             tokens.append(w)

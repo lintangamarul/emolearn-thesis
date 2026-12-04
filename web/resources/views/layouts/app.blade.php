@@ -41,9 +41,10 @@
       x-data="{
           sidebarOpen: true,
           mobileDrawer: false,
-          profileOpen: false
+          profileOpen: false,
+          passwordModalOpen: false
       }"
-      @keydown.escape.window="mobileDrawer = false; profileOpen = false">
+      @keydown.escape.window="mobileDrawer = false; profileOpen = false; passwordModalOpen = false">
 
     <!-- Mobile Backdrop -->
     <div x-show="mobileDrawer" x-cloak
@@ -277,37 +278,8 @@
                 </div>
             </div>
 
-            <!-- Kanan: Compact Demo Role Switcher + User Profile Dropdown -->
+            <!-- Kanan: User Profile Dropdown (Tanpa Mode Demo Switcher) -->
             <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
-                <!-- Compact Demo Role Switcher -->
-                <div class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/80 text-xs">
-                    <span class="text-[11px] font-semibold text-slate-500 px-2 whitespace-nowrap">Mode Demo:</span>
-                    <form action="{{ route('login.demo') }}" method="POST" class="inline">
-                        @csrf
-                        <input type="hidden" name="email" value="murid1@emolearn.id">
-                        <button type="submit"
-                                class="px-2.5 py-1 rounded-lg whitespace-nowrap transition {{ $role === 'murid' ? 'bg-white text-emerald-700 font-bold shadow-sm ring-1 ring-slate-200' : 'text-slate-600 hover:text-slate-900' }}">
-                            Murid
-                        </button>
-                    </form>
-                    <form action="{{ route('login.demo') }}" method="POST" class="inline">
-                        @csrf
-                        <input type="hidden" name="email" value="guru@emolearn.id">
-                        <button type="submit"
-                                class="px-2.5 py-1 rounded-lg whitespace-nowrap transition {{ $role === 'guru' ? 'bg-white text-indigo-700 font-bold shadow-sm ring-1 ring-slate-200' : 'text-slate-600 hover:text-slate-900' }}">
-                            Guru
-                        </button>
-                    </form>
-                    <form action="{{ route('login.demo') }}" method="POST" class="inline">
-                        @csrf
-                        <input type="hidden" name="email" value="admin@emolearn.id">
-                        <button type="submit"
-                                class="px-2.5 py-1 rounded-lg whitespace-nowrap transition {{ $role === 'admin' ? 'bg-white text-slate-900 font-bold shadow-sm ring-1 ring-slate-200' : 'text-slate-600 hover:text-slate-900' }}">
-                            Admin
-                        </button>
-                    </form>
-                </div>
-
                 <!-- User Profile Dropdown -->
                 <div class="relative" @click.outside="profileOpen = false">
                     <button type="button" @click="profileOpen = !profileOpen"
@@ -338,29 +310,15 @@
                             </span>
                         </div>
 
-                        <!-- Mobile Demo Role Switcher -->
-                        <div class="md:hidden px-3.5 py-2.5 border-b border-slate-100">
-                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Mode Demo</div>
-                            <div class="grid grid-cols-3 gap-1 text-xs">
-                                <form action="{{ route('login.demo') }}" method="POST">
-                                    @csrf
-                                    <input type="hidden" name="email" value="murid1@emolearn.id">
-                                    <button type="submit" class="w-full py-1 rounded-lg border {{ $role === 'murid' ? 'bg-emerald-50 border-emerald-300 text-emerald-800 font-bold' : 'border-slate-200 text-slate-600' }}">Murid</button>
-                                </form>
-                                <form action="{{ route('login.demo') }}" method="POST">
-                                    @csrf
-                                    <input type="hidden" name="email" value="guru@emolearn.id">
-                                    <button type="submit" class="w-full py-1 rounded-lg border {{ $role === 'guru' ? 'bg-indigo-50 border-indigo-300 text-indigo-800 font-bold' : 'border-slate-200 text-slate-600' }}">Guru</button>
-                                </form>
-                                <form action="{{ route('login.demo') }}" method="POST">
-                                    @csrf
-                                    <input type="hidden" name="email" value="admin@emolearn.id">
-                                    <button type="submit" class="w-full py-1 rounded-lg border {{ $role === 'admin' ? 'bg-slate-800 border-slate-800 text-white font-bold' : 'border-slate-200 text-slate-600' }}">Admin</button>
-                                </form>
-                            </div>
-                        </div>
+                        <div class="px-2 pt-1.5 space-y-1">
+                            <button type="button" @click="profileOpen = false; passwordModalOpen = true"
+                                    class="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-100 transition">
+                                <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                </svg>
+                                <span>Ubah Kata Sandi</span>
+                            </button>
 
-                        <div class="px-2 pt-1.5">
                             <form action="{{ route('logout') }}" method="POST">
                                 @csrf
                                 <button type="submit"
@@ -412,6 +370,40 @@
                 <strong>EmoLearn</strong> · Purwarupa Tesis S2 FTII UNISBANK Semarang (2026) — Analitik Sentimen & Emosi Pembelajaran Digital
             @endif
         </footer>
+    </div>
+
+    <!-- Modal Ubah Kata Sandi -->
+    <div x-show="passwordModalOpen" x-cloak
+         class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4"
+         @click.self="passwordModalOpen = false">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 border border-slate-200 shadow-xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                <h3 class="text-sm font-bold text-slate-900">Ubah Kata Sandi Akun</h3>
+                <button type="button" @click="passwordModalOpen = false" class="text-slate-400 hover:text-slate-700 font-bold text-sm">✕</button>
+            </div>
+            <form action="{{ route('account.password') }}" method="POST" class="space-y-3.5 text-xs">
+                @csrf
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Kata Sandi Saat Ini</label>
+                    <input type="password" name="current_password" required autocomplete="current-password"
+                           class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Kata Sandi Baru (min. 8 karakter)</label>
+                    <input type="password" name="password" required minlength="8" autocomplete="new-password"
+                           class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Konfirmasi Kata Sandi Baru</label>
+                    <input type="password" name="password_confirmation" required minlength="8" autocomplete="new-password"
+                           class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" @click="passwordModalOpen = false" class="px-3.5 py-2 rounded-xl border border-slate-300 font-semibold text-slate-700">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">Simpan Kata Sandi</button>
+                </div>
+            </form>
+        </div>
     </div>
 </body>
 </html>
