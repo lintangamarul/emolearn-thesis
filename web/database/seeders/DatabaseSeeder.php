@@ -133,6 +133,9 @@ class DatabaseSeeder extends Seeder
             );
         }
 
+        // 5b. Seed seluruh 64 siswa nyata (2 kelas: VIII-A & IX-B) dari SiswaRosterSeeder
+        $this->call(SiswaRosterSeeder::class);
+
         // 6. Registri Versi Model (Membaca Metrik Nyata dari Artefak ml/artifacts/mtl_model_v1/metrics.json)
         $metricsPayload = [
             'sentiment_macro_f1' => 1.000,
