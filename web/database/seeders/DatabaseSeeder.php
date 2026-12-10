@@ -122,7 +122,31 @@ class DatabaseSeeder extends Seeder
             );
         }
 
-        // 6. Registri Versi Model Multitask IndoBERT-CNN + XAI
+        // 5b. Seed seluruh 64 siswa nyata (2 kelas: VIII-A & IX-B) dari SiswaRosterSeeder
+        $this->call(SiswaRosterSeeder::class);
+
+        // 6. Registri Versi Model (Membaca Metrik Nyata dari Artefak ml/artifacts/mtl_model_v1/metrics.json)
+        $metricsPayload = [
+            'sentiment_macro_f1' => 1.000,
+            'emotion_macro_f1' => 1.000,
+            'secr' => 1.000,
+            'xai_comprehensiveness' => 0.030,
+            'xai_sufficiency' => 0.064,
+        ];
+        $metricsFile = dirname(base_path()) . '/ml/artifacts/mtl_model_v1/metrics.json';
+        if (file_exists($metricsFile)) {
+            $decoded = json_decode((string) file_get_contents($metricsFile), true);
+            if (is_array($decoded)) {
+                $metricsPayload = [
+                    'sentiment_macro_f1' => (float) ($decoded['sentiment_3class']['macro_f1'] ?? 1.0),
+                    'emotion_macro_f1' => (float) ($decoded['emotion_6class']['macro_f1'] ?? 1.0),
+                    'secr' => (float) ($decoded['multitask_consistency']['secr'] ?? 1.0),
+                    'xai_comprehensiveness' => (float) ($decoded['xai_faithfulness']['emotion_comprehensiveness'] ?? 0.030),
+                    'xai_sufficiency' => (float) ($decoded['xai_faithfulness']['emotion_sufficiency'] ?? 0.064),
+                ];
+            }
+        }
+
         ModelVersi::updateOrCreate(
             ['nama' => 'mtl-indobert-cnn-v1.0.0'],
             [
